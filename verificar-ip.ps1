@@ -6,7 +6,7 @@ Write-Host "+ Versao 0.1                            +"
 Write-Host "+++++++++++++++++++++++++++++++++++++++++"
 
 $RedeEsperada = "10.1.1."
-$VersaoAtual  = "0.1"
+$VersaoAtual  = "0.2"
 $Owner        = "LucasDoCouto"
 $Repo         = "alpha-dhcp-solution"
 $UrlVersao    = "https://raw.githubusercontent.com/$Owner/$Repo/main/version.txt"
