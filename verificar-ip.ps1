@@ -5,9 +5,15 @@ Write-Host "+ Alpha Solucoes - Uso Exclusivo        +"
 Write-Host "+ Versao 0.1                            +"
 Write-Host "+++++++++++++++++++++++++++++++++++++++++"
 
-
-# Prefixo da rede esperada
 $RedeEsperada = "10.1.1."
+$VersaoAtual  = "0.1"
+$Owner        = "LucasDoCouto"
+$Repo         = "alpha-dhcp-solution"
+$UrlVersao    = "https://raw.githubusercontent.com/$Owner/$Repo/main/version.txt"
+$UrlNovoExe   = "https://github.com/$Owner/$Repo/releases/latest/download/verificar-ip.exe"
+$PastaUtils   = "C:\utils"
+$ExeAtual     = "$PastaUtils\verificar-ip.exe"
+$ExeTemp      = "$PastaUtils\verificar-ip.new"
 
 function Get-IPsAtivos {
     Get-NetIPAddress -AddressFamily IPv4 | Where-Object {
@@ -32,7 +38,7 @@ $Interfaces = Get-IPsAtivos
 if (-not $Interfaces) {
     Write-Warning "Nenhuma interface de rede ativa com IPv4 encontrada."
     Read-Host "Pressione Enter para sair"
-    exit 1
+    return
 }
 
 if (-not (Test-RedeEsperada -Interfaces $Interfaces)) {
@@ -42,7 +48,6 @@ if (-not (Test-RedeEsperada -Interfaces $Interfaces)) {
     ipconfig /renew | Out-Null
     Start-Sleep -Seconds 2
 
-    # Nova verificacao apos o renew
     $Interfaces = Get-IPsAtivos
     if (Test-RedeEsperada -Interfaces $Interfaces) {
         Write-Host "Deu certo! O IP foi atualizado para a rede ${RedeEsperada}x." -ForegroundColor Green
@@ -53,7 +58,33 @@ if (-not (Test-RedeEsperada -Interfaces $Interfaces)) {
     Write-Host "O IP ja estava na rede ${RedeEsperada}x." -ForegroundColor Cyan
 }
 
-# Consulta final para exibir o IP atual e manter a janela aberta
 $IPAtual = ($Interfaces.IPAddress) -join ", "
 Write-Host "seu ip: $IPAtual" -ForegroundColor Green
+
+# --- Auto-atualizacao via GitHub Releases ---
+try {
+    $VersaoRemota = (Invoke-RestMethod -Uri $UrlVersao -UseBasicParsing -TimeoutSec 5).Trim()
+
+    if ($VersaoRemota -and ($VersaoRemota -ne $VersaoAtual)) {
+        Write-Host "Nova versao encontrada ($VersaoRemota). Baixando..." -ForegroundColor Yellow
+        if (-not (Test-Path $PastaUtils)) {
+            New-Item -Path $PastaUtils -ItemType Directory -Force | Out-Null
+        }
+
+        Invoke-WebRequest -Uri $UrlNovoExe -OutFile $ExeTemp -UseBasicParsing
+
+        if ((Test-Path $ExeAtual) -and (Get-Process -Name "verificar-ip" -ErrorAction SilentlyContinue)) {
+            $CmdTroca = "ping 127.0.0.1 -n 3 >nul & move /y `"$ExeTemp`" `"$ExeAtual`" & start `"`" `"$ExeAtual`""
+            Start-Process -FilePath "cmd.exe" -ArgumentList "/c $CmdTroca" -WindowStyle Hidden
+            Write-Host "Atualizacao aplicada. Reiniciando ferramenta..." -ForegroundColor Green
+            return
+        } else {
+            Move-Item -Path $ExeTemp -Destination $ExeAtual -Force
+            Write-Host "Atualizacao salva em $ExeAtual." -ForegroundColor Green
+        }
+    }
+} catch {
+    Write-Warning "Nao foi possivel verificar atualizacoes agora: $($_.Exception.Message)"
+}
+
 Read-Host "Pressione Enter para sair"
