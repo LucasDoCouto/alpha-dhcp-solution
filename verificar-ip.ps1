@@ -2,7 +2,7 @@ Write-Host "+++++++++++++++++++++++++++++++++++++++++"
 Write-Host "+ Ferramenta de solucao de rede         +"
 Write-Host "+ Criada pelo Tecnico Lucas             +"
 Write-Host "+ Alpha Solucoes - Uso Exclusivo        +"
-Write-Host "+ Versao 0.1                            +"
+Write-Host "+ Versao 0.2                            +"
 Write-Host "+++++++++++++++++++++++++++++++++++++++++"
 
 $RedeEsperada = "10.1.1."
@@ -63,7 +63,7 @@ Write-Host "seu ip: $IPAtual" -ForegroundColor Green
 
 # --- Auto-atualizacao via GitHub Releases ---
 try {
-    $VersaoRemota = (Invoke-RestMethod -Uri $UrlVersao -UseBasicParsing -TimeoutSec 5).Trim()
+    $VersaoRemota = ([string](Invoke-RestMethod -Uri $UrlVersao -UseBasicParsing -TimeoutSec 5)).Trim()
 
     if ($VersaoRemota -and ($VersaoRemota -ne $VersaoAtual)) {
         Write-Host "Nova versao encontrada ($VersaoRemota). Baixando..." -ForegroundColor Yellow
@@ -82,6 +82,8 @@ try {
             Move-Item -Path $ExeTemp -Destination $ExeAtual -Force
             Write-Host "Atualizacao salva em $ExeAtual." -ForegroundColor Green
         }
+    } else {
+        Write-Host "Ferramenta ja esta na versao mais recente ($VersaoAtual)." -ForegroundColor Cyan
     }
 } catch {
     Write-Warning "Nao foi possivel verificar atualizacoes agora: $($_.Exception.Message)"
