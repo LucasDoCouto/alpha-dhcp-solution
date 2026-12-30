@@ -1,12 +1,5 @@
-Write-Host "+++++++++++++++++++++++++++++++++++++++++"
-Write-Host "+ Ferramenta de solucao de rede         +"
-Write-Host "+ Criada pelo Tecnico Lucas             +"
-Write-Host "+ Alpha Solucoes - Uso Exclusivo        +"
-Write-Host "+ Versao 0.2                            +"
-Write-Host "+++++++++++++++++++++++++++++++++++++++++"
-
 $RedeEsperada = "10.1.1."
-$VersaoAtual  = "0.2"
+$VersaoAtual  = "0.3"
 $Owner        = "LucasDoCouto"
 $Repo         = "alpha-dhcp-solution"
 $UrlVersao    = "https://raw.githubusercontent.com/$Owner/$Repo/main/version.txt"
@@ -14,6 +7,13 @@ $UrlNovoExe   = "https://github.com/$Owner/$Repo/releases/latest/download/verifi
 $PastaUtils   = "C:\utils"
 $ExeAtual     = "$PastaUtils\verificar-ip.exe"
 $ExeTemp      = "$PastaUtils\verificar-ip.new"
+
+Write-Host "+++++++++++++++++++++++++++++++++++++++++"
+Write-Host "+ Ferramenta de solucao de rede         +"
+Write-Host "+ Criada pelo Tecnico Lucas             +"
+Write-Host "+ Alpha Solucoes - Uso Exclusivo        +"
+Write-Host "+ Versao ${VersaoAtual}                            +"
+Write-Host "+++++++++++++++++++++++++++++++++++++++++"
 
 function Get-IPsAtivos {
     Get-NetIPAddress -AddressFamily IPv4 | Where-Object {
@@ -63,6 +63,7 @@ Write-Host "seu ip: $IPAtual" -ForegroundColor Green
 
 # --- Auto-atualizacao via GitHub Releases ---
 try {
+    Write-Host "verificando atualizacoes da ferramenta"
     $VersaoRemota = ([string](Invoke-RestMethod -Uri $UrlVersao -UseBasicParsing -TimeoutSec 5)).Trim()
 
     if ($VersaoRemota -and ($VersaoRemota -ne $VersaoAtual)) {

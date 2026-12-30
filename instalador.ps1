@@ -6,7 +6,7 @@ Invoke-WebRequest -Uri 'https://github.com/LucasDoCouto/alpha-dhcp-solution/rele
 
 $Desktop = [Environment]::GetFolderPath('Desktop')
 $Shell   = New-Object -ComObject WScript.Shell
-$Atalho  = $Shell.CreateShortcut((Join-Path $Desktop 'Verificar IP.lnk'))
+$Atalho  = $Shell.CreateShortcut((Join-Path $Desktop 'verificar-ip.lnk'))
 $Atalho.TargetPath = $e
 $Atalho.WorkingDirectory = $d
 $Atalho.Save()
